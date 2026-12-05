@@ -1,0 +1,8 @@
+numpy
+scipy
+matplotlib
+scikit-image
+opencv-python-headless
+jupyter
+ipykernel
+pytest
