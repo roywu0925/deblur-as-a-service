@@ -1,19 +1,38 @@
 # deblur-as-a-service
 
-A personal project on image deblurring, from first principles to production. It starts with
-Fourier-domain filtering, moves through classical deconvolution (inverse filter, Wiener,
-Richardson–Lucy, TV/HQS), then neural methods (DRUNet, Restormer, DiffPIR). The finished
-methods are served as microservices (a Streamlit frontend, a FastAPI gateway, and CPU and
-neural workers) on Kubernetes.
+## What this project does
+
+**Problem.** Deep restoration models, especially diffusion models, give the best deblurring
+quality but are slow and expensive to run. Classical filters (Wiener, Richardson–Lucy) cost
+almost nothing but fail on hard inputs. Sending every image to the most expensive model
+wastes compute.
+
+**Solution.** An adaptive deblurring service. It first estimates each input's degradation
+directly from the image (noise level, blur strength), then routes the image to the cheapest
+method expected to reach good quality: classical, CNN (DRUNet / Restormer), or diffusion
+(DiffPIR).
+
+**Trust map.** Diffusion models can hallucinate detail. For neural outputs, the service also
+returns a confidence map from a data-consistency check (re-blur the output and compare it
+with the input), highlighting regions that are likely invented.
+
+**Headline result (to be filled in):** Adaptive routing keeps quality within X dB PSNR of
+always-diffusion while using Y% less compute.
+
+## Architecture
+
+Diagram coming soon.
 
 ## Roadmap
 
-- [ ] Phase 1: Fourier basics & low/high-pass filtering
-- [ ] Phase 2: Classical deblurring
-- [ ] Phase 3: Neural deblurring (DRUNet, Restormer, DiffPIR)
-- [ ] Phase 4: Docker images & docker-compose
-- [ ] Phase 5: Kubernetes (kind) with HPA
-- [ ] Phase 6: Benchmarks & AWS demo
+- [ ] Phase 1: Fourier basics — spectra, ideal/Butterworth/Gaussian low- and high-pass filters, ringing
+- [ ] Phase 2: Classical deblurring — inverse filter, Wiener, Richardson–Lucy, TV/HQS
+- [ ] Phase 3: Neural deblurring — DRUNet (PnP-HQS), Restormer, DiffPIR
+- [ ] Phase 4: Degradation estimator — no-reference noise σ and blur-strength estimation, validated on synthetic data
+- [ ] Phase 5: Router + trust map — sweep noise × blur to learn which method is cheapest-sufficient; data-consistency confidence map for neural outputs
+- [ ] Phase 6: Services — Docker images for Streamlit frontend, FastAPI gateway (with router), classical and neural workers; Redis queue; MinIO storage; docker-compose
+- [ ] Phase 7: Kubernetes (kind) — separate deployments and HPA policies per worker type
+- [ ] Phase 8: Evaluation — adaptive vs always-Wiener vs always-diffusion: quality, latency, compute saved; short AWS demo
 
 ## Setup
 
